@@ -236,6 +236,8 @@ export function VisitMap() {
 
           const camera = { ...start };
           apply(camera);
+          // Start with the pin hidden; the timeline below drops it on arrival.
+          arrive.pause(0);
           let arrived = false;
 
           const tl = gsap.timeline({
