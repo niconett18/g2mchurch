@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { motion, useScroll, useTransform, useInView, useReducedMotion } from "framer-motion";
 
@@ -17,6 +17,29 @@ export function About() {
   // Drives the marquee only while the section is actually on screen.
   const marqueeRef = useRef(null);
   const marqueeVisible = useInView(marqueeRef, { margin: "100px" });
+  // The marquee loops by exactly one text group plus the gap after it, so the
+  // second group lands where the first one started and the jump is invisible.
+  // Measured, because that distance changes with the font size at each width.
+  const trackRef = useRef<HTMLDivElement>(null);
+  const [loopDistance, setLoopDistance] = useState(0);
+
+  useEffect(() => {
+    const track = trackRef.current;
+    const group = track?.firstElementChild as HTMLElement | null;
+    if (!track || !group) return;
+
+    const measure = () => {
+      const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
+      setLoopDistance(group.getBoundingClientRect().width + gap);
+    };
+
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(group);
+    // Web fonts change the text width once they arrive.
+    document.fonts?.ready.then(measure);
+    return () => observer.disconnect();
+  }, []);
   const { scrollYProgress } = useScroll({
     target: containerRef,
     offset: ["start end", "end start"]
@@ -85,7 +108,7 @@ export function About() {
               initial={{ opacity: 0, y: 60, rotate: 5 }}
               animate={isInView ? { opacity: 1, y: 0, rotate: 5 } : {}}
               transition={{ duration: 0.8, delay: 0.4 }}
-              className="absolute top-16 -right-2 sm:top-20 sm:-right-8 lg:top-40 lg:-right-16 w-2/3 sm:w-3/4 z-20"
+              className="absolute top-16 -right-2 sm:top-20 sm:-right-8 lg:top-40 lg:-right-4 w-2/3 sm:w-3/4 z-20"
             >
               <div className="bg-white p-2 shadow-xl">
                 <div className="aspect-square relative overflow-hidden">
@@ -111,7 +134,7 @@ export function About() {
           </div>
 
           {/* Right column - beliefs with brutalist treatment */}
-          <div className="lg:col-span-3 lg:pt-40 space-y-6 sm:space-y-8 mt-8 sm:mt-12 lg:mt-0">
+          <div className="lg:col-span-3 lg:pt-40 lg:pl-6 space-y-6 sm:space-y-8 mt-8 sm:mt-12 lg:mt-0">
             {beliefs.map((belief, index) => (
               <motion.div
                 key={belief.number}
@@ -147,10 +170,14 @@ export function About() {
           className="mt-16 sm:mt-24 md:mt-32 py-6 sm:py-8 border-y-2 border-foreground/10 overflow-hidden"
         >
           <motion.div
+            ref={trackRef}
             animate={
-              marqueeVisible && !prefersReducedMotion ? { x: [0, -1000] } : { x: 0 }
+              marqueeVisible && !prefersReducedMotion && loopDistance > 0
+                ? { x: [0, -loopDistance] }
+                : { x: 0 }
             }
-            transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
+            // Constant speed (about 55px per second) whatever the group width.
+            transition={{ duration: loopDistance / 55 || 20, repeat: Infinity, ease: "linear" }}
             className="flex gap-6 sm:gap-12 whitespace-nowrap"
           >
             {[...Array(3)].map((_, i) => (

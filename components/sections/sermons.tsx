@@ -5,6 +5,9 @@ import Image from "next/image";
 import { motion, useInView } from "framer-motion";
 import { Play, Youtube, ArrowRight, ExternalLink } from "lucide-react";
 
+// The featured episode is shown large above the grid, so it is not repeated here.
+const FEATURED_VIDEO_ID = "-XwMt2LlgWk";
+
 const videos = [
   {
     id: "nWufsmJ7TcM",
@@ -29,12 +32,6 @@ const videos = [
     title: "Is It Okay Being Offended?",
     series: "G2M Podcast",
     color: "bg-emerald-100",
-  },
-  {
-    id: "-XwMt2LlgWk",
-    title: "Responding to God's Call",
-    series: "G2M Podcast",
-    color: "bg-violet-100",
   },
   {
     id: "whhlKPDLzU8",
@@ -109,14 +106,14 @@ export function Sermons() {
           className="mb-10 sm:mb-16"
         >
           <a 
-            href="https://www.youtube.com/watch?v=-XwMt2LlgWk"
+            href={`https://www.youtube.com/watch?v=${FEATURED_VIDEO_ID}`}
             target="_blank"
             rel="noopener noreferrer"
             className="block relative aspect-video bg-white/5 backdrop-blur-sm border border-white/10 overflow-hidden group"
           >
             {/* Routed through next/image: re-encodes the 249KB JPEG to AVIF/WebP. */}
             <Image
-              src="https://img.youtube.com/vi/-XwMt2LlgWk/maxresdefault.jpg"
+              src={`https://img.youtube.com/vi/${FEATURED_VIDEO_ID}/maxresdefault.jpg`}
               alt="G2M Featured Podcast"
               fill
               sizes="(max-width: 1024px) 100vw, 1200px"
@@ -135,7 +132,7 @@ export function Sermons() {
             {/* Featured badge */}
             <div className="absolute top-3 left-3 sm:top-6 sm:left-6">
               <span className="bg-accent text-white px-3 py-1.5 sm:px-4 sm:py-2 text-xs sm:text-sm font-medium">
-                ★ Latest Episode
+                ★ Featured Episode
               </span>
             </div>
 
@@ -151,8 +148,9 @@ export function Sermons() {
           </a>
         </motion.div>
 
-        {/* Video grid - magazine style */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        {/* Video grid - magazine style. Six cards: on desktop a 3-column grid with
+            the first card spanning 2x2 fills exactly 3 full rows (4 + 5 cells = 9). */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
           {videos.map((video, index) => (
             <motion.a
               key={video.id}
@@ -164,7 +162,7 @@ export function Sermons() {
               transition={{ duration: 0.6, delay: 0.4 + index * 0.1 }}
               whileHover={{ y: -8, rotate: index % 2 === 0 ? 1 : -1 }}
               className={`${video.color} cursor-pointer group relative overflow-hidden block ${
-                index === 0 ? 'sm:col-span-2 sm:row-span-2' : ''
+                index === 0 ? 'lg:col-span-2 lg:row-span-2' : ''
               }`}
             >
               {/* Thumbnail */}
@@ -199,7 +197,7 @@ export function Sermons() {
                   {video.series}
                 </span>
                 
-                <h4 className={`font-bold text-foreground ${index === 0 ? 'text-lg sm:text-xl md:text-2xl' : 'text-sm sm:text-base'}`}>
+                <h4 className={`font-bold text-foreground ${index === 0 ? 'text-base sm:text-lg lg:text-2xl' : 'text-sm sm:text-base'}`}>
                   {video.title}
                 </h4>
               </div>

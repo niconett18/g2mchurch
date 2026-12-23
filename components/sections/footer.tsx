@@ -120,20 +120,15 @@ export function Footer() {
         <div className="border-t border-white/10 py-4 sm:py-6">
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm text-white/30">
             <div className="flex flex-col sm:flex-row items-center gap-3 sm:gap-4 text-center sm:text-left">
-              <div className="relative h-6 w-12 sm:h-8 sm:w-16">
-                <Image
-                  src="/g2m-logo.png"
-                  alt="G2M Church"
-                  fill
-                  sizes="64px"
-                  className="object-contain"
-                />
-              </div>
+              <Image
+                src="/g2m-wordmark.png"
+                alt="G2M Church"
+                width={329}
+                height={174}
+                sizes="64px"
+                className="h-6 sm:h-8 w-auto"
+              />
               <p className="leading-relaxed">© {currentYear} G2M Church. Building a generation rooted in truth.</p>
-            </div>
-            <div className="flex items-center gap-4 sm:gap-6">
-              <a href="#" className="hover:text-white transition-colors">Privacy</a>
-              <a href="#" className="hover:text-white transition-colors">Terms</a>
             </div>
           </div>
         </div>

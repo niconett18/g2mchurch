@@ -136,33 +136,33 @@ export function Hero() {
               <span>West Jakarta&apos;s home for seekers</span>
             </motion.div>
 
-            {/* Main heading - mixed typography */}
-            <div className="space-y-1 sm:space-y-2">
-              <motion.h1
+            {/* Main heading: one h1, three lines */}
+            <h1 className="space-y-1 sm:space-y-2 text-4xl sm:text-5xl md:text-6xl lg:text-7xl xl:text-8xl text-foreground leading-[0.9]">
+              <motion.span
                 initial={{ opacity: 0, y: 60 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.8, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
-                className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl xl:text-8xl font-bold tracking-tight text-foreground leading-[0.9]"
+                className="block font-bold tracking-tight"
               >
                 Gospel
-              </motion.h1>
-              <motion.h1
+              </motion.span>
+              <motion.span
                 initial={{ opacity: 0, y: 60 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.8, delay: 0.35, ease: [0.22, 1, 0.36, 1] }}
-                className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl xl:text-8xl font-editorial text-foreground leading-[0.9] ml-4 sm:ml-8 lg:ml-16"
+                className="block font-editorial font-normal ml-4 sm:ml-8 lg:ml-16"
               >
                 Generation
-              </motion.h1>
-              <motion.h1
+              </motion.span>
+              <motion.span
                 initial={{ opacity: 0, y: 60 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.8, delay: 0.5, ease: [0.22, 1, 0.36, 1] }}
-                className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl xl:text-8xl font-bold tracking-tight text-foreground leading-[0.9]"
+                className="block font-bold tracking-tight"
               >
                 Ministry<span className="text-accent">.</span>
-              </motion.h1>
-            </div>
+              </motion.span>
+            </h1>
 
             {/* Subtext with marker highlight */}
             <motion.p
@@ -182,6 +182,7 @@ export function Hero() {
             transition={{ duration: 1, delay: 0.4 }}
             className="lg:col-span-5 relative flex justify-center lg:justify-end mt-8 sm:mt-12 lg:mt-16"
           >
+            <div className="relative flex flex-col items-center lg:block">
             {/* Polaroid-style image with flip effect */}
             <motion.div
               className="bg-white p-2 sm:p-3 pb-12 sm:pb-14 shadow-2xl rotate-slight-right relative cursor-pointer w-[280px] sm:w-[320px] md:w-[380px] lg:w-[420px]"
@@ -235,15 +236,19 @@ export function Hero() {
               </div>
             </motion.div>
 
-            {/* Floating sticker CTA */}
+            {/* Sticker CTA: below the card on small screens, on the card's top-left
+                corner on desktop, so it never covers the caption or the dots. */}
             <motion.button
+              type="button"
               onClick={() => scrollTo("#visit")}
               whileHover={{ scale: 1.05, rotate: -5 }}
               whileTap={{ scale: 0.95 }}
-              className="absolute -bottom-2 sm:-bottom-4 left-1/2 -translate-x-1/2 lg:-translate-x-0 lg:left-[-16px] bg-accent text-white px-4 sm:px-6 py-3 sm:py-4 sticker font-medium text-sm sm:text-lg z-10 whitespace-nowrap"
+              style={{ rotate: -3 }}
+              className="relative mt-6 lg:mt-0 lg:absolute lg:-top-6 lg:-left-8 bg-accent text-white px-4 sm:px-6 py-3 sm:py-4 sticker font-medium text-sm sm:text-lg z-10 whitespace-nowrap"
             >
               Come say hi →
             </motion.button>
+            </div>
           </motion.div>
         </div>
 
@@ -252,7 +257,7 @@ export function Hero() {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 1.5 }}
-          className="absolute bottom-4 sm:bottom-8 left-4 sm:left-6 lg:left-8 flex items-center gap-2 sm:gap-3 text-foreground-muted"
+          className="absolute bottom-8 left-4 sm:left-6 lg:left-8 hidden lg:flex items-center gap-3 text-foreground-muted"
         >
           <motion.div
             animate={prefersReducedMotion ? undefined : { y: [0, 8, 0] }}

@@ -95,9 +95,12 @@ export function Navigation() {
         transition={{ duration: 0.6, ease: "easeOut" }}
         className={cn(
           "fixed top-0 left-0 right-0 z-50 transition-all duration-500",
+          // Cream from the start: no dark bar over the cream hero. Once the page
+          // scrolls, the bar gets a soft backdrop and a hairline so it reads
+          // over darker sections too.
           isScrolled
-            ? "bg-[#FAF7F2]/90 backdrop-blur-md"
-            : "bg-[#1a1a1a]/95 backdrop-blur-sm"
+            ? "bg-[#FAF7F2]/90 backdrop-blur-md border-b border-foreground/5"
+            : "bg-transparent"
         )}
       >
         <nav className="container mx-auto px-4 sm:px-6 lg:px-8">
@@ -108,19 +111,16 @@ export function Navigation() {
               onClick={(e) => handleNavClick(e, "#home")}
               className="flex items-center group"
             >
-              <motion.div
-                whileHover={{ rotate: -3 }}
-                className="relative h-20 w-36 sm:h-24 sm:w-44 md:h-32 md:w-60"
-              >
+              {/* The wordmark file is cropped to its ink, so the image's left edge
+                  is the logo's left edge and lines up with the page content. */}
+              <motion.div whileHover={{ rotate: -3 }} className="origin-left">
                 <Image
-                  src="/g2m-logo.png"
+                  src="/g2m-wordmark.png"
                   alt="G2M Church"
-                  fill
-                  sizes="(max-width: 640px) 144px, (max-width: 768px) 176px, 240px"
-                  className={cn(
-                    "object-contain transition-all duration-300",
-                    isScrolled && "invert"
-                  )}
+                  width={329}
+                  height={174}
+                  sizes="96px"
+                  className="h-9 sm:h-11 md:h-12 w-auto invert"
                   priority
                 />
               </motion.div>
@@ -130,7 +130,7 @@ export function Navigation() {
             <div className="hidden md:flex items-center">
               <div className={cn(
                 "flex items-center gap-1 p-1.5 rounded-full transition-colors duration-300",
-                isScrolled ? "bg-foreground/5" : "bg-white/10"
+                isScrolled ? "bg-foreground/5" : "bg-foreground/[0.04]"
               )}>
                 {navLinks.map((link) => (
                   <motion.a
@@ -139,12 +139,7 @@ export function Navigation() {
                     onClick={(e) => handleNavClick(e, link.href)}
                     whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.95 }}
-                    className={cn(
-                      "px-4 py-2 text-sm font-medium transition-colors rounded-full",
-                      isScrolled
-                        ? "text-foreground-muted hover:text-foreground hover:bg-white"
-                        : "text-white/80 hover:text-white hover:bg-white/20"
-                    )}
+                    className="px-4 py-2 text-sm font-medium transition-colors rounded-full text-foreground-muted hover:text-foreground hover:bg-white"
                   >
                     {link.label}
                   </motion.a>
@@ -156,12 +151,7 @@ export function Navigation() {
                 onClick={(e) => handleNavClick(e, "#visit")}
                 whileHover={{ scale: 1.05, rotate: -2 }}
                 whileTap={{ scale: 0.95 }}
-                className={cn(
-                  "ml-4 px-5 py-2.5 text-sm font-medium transition-colors duration-300",
-                  isScrolled
-                    ? "bg-foreground text-white"
-                    : "bg-white text-foreground"
-                )}
+                className="ml-4 px-5 py-2.5 text-sm font-medium bg-foreground text-white"
               >
                 Plan a Visit
               </motion.a>
@@ -174,12 +164,7 @@ export function Navigation() {
               onClick={() => setIsOpen(true)}
               whileHover={{ rotate: 90 }}
               transition={{ duration: 0.2 }}
-              className={cn(
-                "md:hidden w-10 h-10 sm:w-12 sm:h-12 flex items-center justify-center transition-colors rounded-lg",
-                isScrolled
-                  ? "text-foreground bg-foreground/5"
-                  : "text-white bg-white/10"
-              )}
+              className="md:hidden w-10 h-10 sm:w-12 sm:h-12 flex items-center justify-center transition-colors rounded-lg text-foreground bg-foreground/5"
               aria-label="Open menu"
               aria-expanded={isOpen}
               aria-controls="mobile-menu"
@@ -215,15 +200,14 @@ export function Navigation() {
             <div className="relative h-full flex flex-col">
               {/* Header */}
               <div className="flex items-center justify-between p-4 sm:p-6">
-                <div className="relative h-14 w-32 sm:h-16 sm:w-36">
-                  <Image
-                    src="/g2m-logo.png"
-                    alt="G2M Church"
-                    fill
-                    sizes="(max-width: 640px) 128px, 144px"
-                    className="object-contain invert"
-                  />
-                </div>
+                <Image
+                  src="/g2m-wordmark.png"
+                  alt="G2M Church"
+                  width={329}
+                  height={174}
+                  sizes="96px"
+                  className="h-9 sm:h-11 w-auto invert"
+                />
                 <motion.button
                   ref={closeButtonRef}
                   type="button"

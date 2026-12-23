@@ -25,7 +25,8 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   // Pinch-zoom left enabled: capping it fails WCAG 1.4.4 and hurts low-vision users.
-  themeColor: "#1a1a1a",
+  // Matches the cream header, which is now cream from the top of the page.
+  themeColor: "#FAF7F2",
 };
 
 export const metadata: Metadata = {
