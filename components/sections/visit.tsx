@@ -3,6 +3,8 @@
 import React, { useRef, useState } from "react";
 import { motion, useInView, AnimatePresence } from "framer-motion";
 import { MapPin, Clock, Mail, ArrowUpRight, ChevronDown, ChevronUp } from "lucide-react";
+import { CHURCH_ADDRESS, DIRECTIONS_URL } from "@/lib/church";
+import { VisitMap } from "@/components/sections/visit-map";
 
 const faqs = [
   {
@@ -54,16 +56,16 @@ export function Visit() {
           </h2>
         </motion.div>
 
-        {/* Main content - asymmetric cards */}
-        <div className="grid lg:grid-cols-12 gap-6 sm:gap-8 mb-16 sm:mb-20 md:mb-24">
-          {/* Big info card */}
+        {/* Map with the info card. On desktop the card sits on top of the left
+            side of the map; on smaller screens it stacks above the map. */}
+        <div className="relative mb-16 sm:mb-20 md:mb-24">
           <motion.div
-            initial={{ opacity: 0, y: 60, rotate: -2 }}
-            animate={isInView ? { opacity: 1, y: 0, rotate: 0 } : {}}
+            initial={{ opacity: 0, y: 60 }}
+            animate={isInView ? { opacity: 1, y: 0 } : {}}
             transition={{ duration: 0.8, delay: 0.2 }}
-            className="lg:col-span-7 bg-white p-5 sm:p-8 md:p-12 border-brutal lg:rotate-[-2deg]"
+            className="relative z-10 bg-white p-5 sm:p-8 border-brutal mb-6 lg:mb-0 lg:absolute lg:left-8 lg:top-8 lg:w-[400px] lg:rotate-[-1.5deg] lg:shadow-xl"
           >
-            <div className="grid sm:grid-cols-2 gap-6 sm:gap-8">
+            <div className="grid sm:grid-cols-2 lg:grid-cols-1 gap-6 sm:gap-8 lg:gap-6">
               {/* When */}
               <div>
                 <div className="flex items-center gap-2 sm:gap-3 mb-3 sm:mb-4">
@@ -90,9 +92,9 @@ export function Visit() {
                 <h3 className="text-xl sm:text-2xl font-bold text-foreground mb-1 sm:mb-2">
                   West Jakarta
                 </h3>
-                <p className="text-foreground-muted text-sm sm:text-base">Kencana Utama III M8 No.32 C, RT.3/RW.7, South Kembangan, Kembangan, West Jakarta City, Jakarta 11610</p>
+                <p className="text-foreground-muted text-sm sm:text-base">{CHURCH_ADDRESS}</p>
                 <motion.a
-                  href="https://www.google.com/maps/place/G2M+(Gospel+Generation+Ministry)/@-6.1901145,106.7519582,17z/data=!3m1!4b1!4m6!3m5!1s0x2e69f71c7d36d1c3:0x1af44b2b6903948a!8m2!3d-6.1901145!4d106.7519582!16s%2Fg%2F11b7v6vq31"
+                  href={DIRECTIONS_URL}
                   target="_blank"
                   rel="noopener noreferrer"
                   whileHover={{ x: 5 }}
@@ -104,7 +106,7 @@ export function Visit() {
             </div>
 
             {/* Contact row */}
-            <div className="mt-8 sm:mt-12 pt-6 sm:pt-8 border-t border-foreground/10">
+            <div className="mt-8 pt-6 lg:mt-6 border-t border-foreground/10">
               <p className="text-foreground-muted mb-2 text-sm sm:text-base">Questions? Reach out:</p>
               <a href="mailto:hello@g2mchurch.com" className="text-foreground font-medium flex items-center gap-2 text-sm sm:text-base">
                 <Mail className="w-4 h-4" />
@@ -113,35 +115,19 @@ export function Visit() {
             </div>
           </motion.div>
 
-          {/* Map card - tilted */}
+          {/* The map frame is not animated by Framer Motion: GSAP drives the
+              map camera inside it, and the two never touch the same element. */}
+          <div className="relative bg-white p-2 shadow-2xl">
+            <VisitMap />
+          </div>
+          {/* Handwritten label */}
           <motion.div
-            initial={{ opacity: 0, y: 60, rotate: 3 }}
-            animate={isInView ? { opacity: 1, y: 0, rotate: 0 } : {}}
-            transition={{ duration: 0.8, delay: 0.4 }}
-            className="lg:col-span-5 relative lg:rotate-[3deg]"
+            initial={{ opacity: 0, rotate: 8 }}
+            animate={isInView ? { opacity: 1, rotate: 8 } : {}}
+            transition={{ delay: 0.8 }}
+            className="absolute -bottom-6 sm:-bottom-8 right-2 sm:right-4 font-editorial text-sm sm:text-lg text-foreground-muted"
           >
-            <div className="bg-white p-2 shadow-2xl h-full">
-              <div className="h-full min-h-[280px] sm:min-h-[350px] md:min-h-[400px] relative overflow-hidden">
-                {/* Real Google Map. Lazy-loaded so it costs nothing until it
-                    scrolls near, and it renders its own marker for the church. */}
-                <iframe
-                  title="G2M Church location on Google Maps"
-                  src="https://maps.google.com/maps?q=G2M%20(Gospel%20Generation%20Ministry)%2C%20Kencana%20Utama%20III%20M8%20No.32%20C%2C%20Kembangan%2C%20Jakarta%20Barat&z=17&hl=en&output=embed"
-                  loading="lazy"
-                  referrerPolicy="no-referrer-when-downgrade"
-                  className="map-embed absolute inset-0 w-full h-full border-0"
-                />
-              </div>
-            </div>
-            {/* Handwritten label */}
-            <motion.div
-              initial={{ opacity: 0, rotate: 8 }}
-              animate={isInView ? { opacity: 1, rotate: 8 } : {}}
-              transition={{ delay: 0.8 }}
-              className="absolute -bottom-4 sm:-bottom-6 -right-2 sm:-right-4 font-editorial text-sm sm:text-lg text-foreground-muted"
-            >
-              find us here! ↑
-            </motion.div>
+            find us here! ↑
           </motion.div>
         </div>
 

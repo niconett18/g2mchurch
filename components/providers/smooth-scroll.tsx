@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
-import { ReactLenis, useLenis } from "lenis/react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { ReactLenis, useLenis, type LenisRef } from "lenis/react";
+import { gsap, ScrollTrigger } from "@/lib/gsap";
 
 /**
  * Global Lenis smooth-scroll root.
@@ -12,9 +13,27 @@ import { ReactLenis, useLenis } from "lenis/react";
  * Touch devices intentionally keep native momentum scrolling (`syncTouch: false`):
  * hijacking touch scroll costs frame budget on mobile and feels worse than the
  * platform default. Smoothing applies to wheel/trackpad input.
+ *
+ * GSAP and Lenis share one clock: Lenis does not run its own
+ * requestAnimationFrame loop (`autoRaf: false`); GSAP's ticker drives it, and
+ * every Lenis scroll tells ScrollTrigger to update. So a scrubbed animation and
+ * the smooth scroll always move in the same frame, without lag or jitter.
  */
 export function SmoothScroll({ children }: { children: React.ReactNode }) {
   const [reduceMotion, setReduceMotion] = useState(false);
+  const lenisRef = useRef<LenisRef>(null);
+
+  useEffect(() => {
+    // GSAP gives time in seconds, Lenis expects milliseconds.
+    const update = (time: number) => lenisRef.current?.lenis?.raf(time * 1000);
+    gsap.ticker.add(update);
+    // Without this, GSAP "catches up" after a slow frame and the scroll jumps.
+    gsap.ticker.lagSmoothing(0);
+    return () => gsap.ticker.remove(update);
+  }, []);
+
+  // Each time Lenis moves the page, ScrollTrigger recalculates progress.
+  useLenis(ScrollTrigger.update);
 
   useEffect(() => {
     const query = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -28,7 +47,9 @@ export function SmoothScroll({ children }: { children: React.ReactNode }) {
   return (
     <ReactLenis
       root
+      ref={lenisRef}
       options={{
+        autoRaf: false,
         duration: 1.05,
         // Exponential ease-out: quick pickup, long soft settle.
         easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),

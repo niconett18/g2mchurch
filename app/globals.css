@@ -26,12 +26,6 @@ html.lenis body {
   pointer-events: none;
 }
 
-/* Keep the embedded map draggable. Google's embed needs ctrl+scroll to zoom,
-   so re-enabling this does not trap the page scroll. */
-.lenis.lenis-smooth iframe.map-embed {
-  pointer-events: auto;
-}
-
 .lenis.lenis-autoToggle {
   transition-property: overflow;
   transition-duration: 1ms;
@@ -208,6 +202,83 @@ html.lenis body {
   .rotate-slight-right {
     transform: rotate(1.5deg);
   }
+}
+
+/* Church marker on the Visit map. MapLibre positions .church-marker with its
+   own transform, so GSAP only animates the pin and label inside it.
+   The box is exactly the pin (36 x 44 px) and the anchor is "bottom", so the
+   tip of the pin sits on the church; the label hangs to the right. */
+.church-marker {
+  position: relative;
+  width: 36px;
+  height: 44px;
+  pointer-events: none;
+}
+
+.church-marker__pin {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 100%;
+  visibility: hidden;
+}
+
+/* A rotated square with one sharp corner makes the teardrop. Rotating around
+   its centre puts that corner 44px below the top: the bottom of the box. */
+.church-marker__drop {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 36px;
+  height: 36px;
+  background: #d85a4a;
+  border: 3px solid #fff;
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  box-shadow: 0 6px 14px rgba(20, 20, 20, 0.25);
+}
+
+.church-marker__drop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 10px;
+  height: 10px;
+  border-radius: 9999px;
+  background: #fff;
+}
+
+.church-marker__label {
+  position: absolute;
+  left: 46px;
+  bottom: 18px;
+  display: flex;
+  flex-direction: column;
+  padding: 8px 12px;
+  background: #fff;
+  border: 2px solid #141414;
+  box-shadow: 3px 3px 0 0 #141414;
+  font-family: var(--font-space-grotesk), system-ui, sans-serif;
+  line-height: 1.2;
+  white-space: nowrap;
+  visibility: hidden;
+}
+
+.church-marker__label strong {
+  font-size: 14px;
+  font-weight: 700;
+  color: #141414;
+}
+
+.church-marker__label span {
+  font-size: 12px;
+  color: #666;
+}
+
+/* Keep MapLibre's attribution readable on the cream map. */
+.maplibregl-ctrl-attrib {
+  font-family: var(--font-space-grotesk), system-ui, sans-serif;
+  font-size: 11px;
 }
 
 /* Selection styling - more playful */
