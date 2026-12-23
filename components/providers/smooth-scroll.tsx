@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { ReactLenis, useLenis, type LenisRef } from "lenis/react";
+import { MotionConfig } from "framer-motion";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
 
 /**
@@ -59,7 +60,10 @@ export function SmoothScroll({ children }: { children: React.ReactNode }) {
         wheelMultiplier: 1,
       }}
     >
-      {children}
+      {/* reducedMotion="user": when the visitor asks for reduced motion,
+          Framer Motion skips movement (slides, scale, rotation) in entrance
+          animations and keeps only the fades. */}
+      <MotionConfig reducedMotion="user">{children}</MotionConfig>
     </ReactLenis>
   );
 }

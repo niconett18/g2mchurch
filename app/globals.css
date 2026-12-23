@@ -204,6 +204,26 @@ html.lenis body {
   }
 }
 
+/* Hero title: each line sits inside a mask and rises into view (GSAP).
+   The padding gives descenders and the italic overhang room inside the mask,
+   and the negative margin cancels it so the spacing stays the same. */
+.hero-mask {
+  display: block;
+  overflow: hidden;
+  padding: 0 0.12em 0.14em 0;
+  margin-bottom: -0.14em;
+}
+
+.hero-line {
+  display: inline-block;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-line {
+    transform: translateY(110%);
+  }
+}
+
 /* Church marker on the Visit map. MapLibre positions .church-marker with its
    own transform, so GSAP only animates the pin and label inside it.
    The box is exactly the pin (36 x 44 px) and the anchor is "bottom", so the

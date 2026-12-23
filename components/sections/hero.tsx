@@ -10,8 +10,9 @@ import {
   useSpring,
   useReducedMotion,
 } from "framer-motion";
-import { ArrowDownRight, Sparkles } from "lucide-react";
+import { ArrowDownRight, Pause, Play, Sparkles } from "lucide-react";
 import { useSmoothScrollTo } from "@/components/providers/smooth-scroll";
+import { gsap, useGSAP } from "@/lib/gsap";
 
 const posterImages = [
   "/posters/poster-1.webp",
@@ -30,6 +31,25 @@ export function Hero() {
 
   const prefersReducedMotion = useReducedMotion();
   const scrollTo = useSmoothScrollTo();
+  const titleRef = useRef<HTMLHeadingElement>(null);
+
+  // Title reveal: each line starts pushed down below its mask (set in CSS, so
+  // there is no flash before JavaScript runs) and rises into place, one line
+  // after another. With reduced motion the CSS never hides the lines and this
+  // animation is skipped.
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        gsap.fromTo(
+          ".hero-line",
+          { yPercent: 110, y: 0 },
+          { yPercent: 0, duration: 1, delay: 0.15, stagger: 0.12, ease: "power4.out" }
+        );
+      });
+    },
+    { scope: titleRef }
+  );
 
   const { scrollY } = useScroll();
   const y1 = useTransform(scrollY, [0, 500], [0, 150]);
@@ -59,8 +79,13 @@ export function Hero() {
     };
   }, []);
 
-  // Auto-advance, paused while the tab is hidden so we don't burn battery.
+  // Auto-advance, paused while the tab is hidden so we don't burn battery,
+  // when the visitor presses pause, and never with reduced motion.
+  const [isPaused, setIsPaused] = useState(false);
+  const autoplay = !isPaused && !prefersReducedMotion;
+
   useEffect(() => {
+    if (!autoplay) return;
     let interval: ReturnType<typeof setInterval> | null = null;
 
     const start = () => {
@@ -82,7 +107,7 @@ export function Hero() {
       stop();
       document.removeEventListener("visibilitychange", onVisibility);
     };
-  }, [goToImage]);
+  }, [autoplay, goToImage]);
 
   useEffect(() => {
     // Fine pointers only: this effect is decorative and irrelevant on touch.
@@ -112,11 +137,12 @@ export function Hero() {
     >
       {/* Decorative organic shapes */}
       <motion.div
-        style={{ y: y1, x: blobX }}
+        // With reduced motion the shapes stay still: no scroll parallax.
+        style={prefersReducedMotion ? undefined : { y: y1, x: blobX }}
         className="absolute top-20 -left-20 w-[250px] h-[250px] sm:w-[350px] sm:h-[350px] md:w-[500px] md:h-[500px] blob bg-orange-200/40 blur-3xl"
       />
       <motion.div
-        style={{ y: y2, x: blobXInverse }}
+        style={prefersReducedMotion ? undefined : { y: y2, x: blobXInverse }}
         className="absolute bottom-0 right-0 w-[300px] h-[300px] sm:w-[400px] sm:h-[400px] md:w-[600px] md:h-[600px] blob-2 bg-amber-100/50 blur-2xl"
       />
 
@@ -136,32 +162,23 @@ export function Hero() {
               <span>West Jakarta&apos;s home for seekers</span>
             </motion.div>
 
-            {/* Main heading: one h1, three lines */}
-            <h1 className="space-y-1 sm:space-y-2 text-4xl sm:text-5xl md:text-6xl lg:text-7xl xl:text-8xl text-foreground leading-[0.9]">
-              <motion.span
-                initial={{ opacity: 0, y: 60 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.8, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
-                className="block font-bold tracking-tight"
-              >
-                Gospel
-              </motion.span>
-              <motion.span
-                initial={{ opacity: 0, y: 60 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.8, delay: 0.35, ease: [0.22, 1, 0.36, 1] }}
-                className="block font-editorial font-normal ml-4 sm:ml-8 lg:ml-16"
-              >
-                Generation
-              </motion.span>
-              <motion.span
-                initial={{ opacity: 0, y: 60 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.8, delay: 0.5, ease: [0.22, 1, 0.36, 1] }}
-                className="block font-bold tracking-tight"
-              >
-                Ministry<span className="text-accent">.</span>
-              </motion.span>
+            {/* Main heading: one h1, three lines. Each line rises from behind a
+                mask (the overflow-hidden outer span) on load; see useGSAP above. */}
+            <h1
+              ref={titleRef}
+              className="space-y-1 sm:space-y-2 text-4xl sm:text-5xl md:text-6xl lg:text-7xl xl:text-8xl text-foreground leading-[0.9]"
+            >
+              <span className="hero-mask">
+                <span className="hero-line font-bold tracking-tight">Gospel</span>
+              </span>
+              <span className="hero-mask ml-4 sm:ml-8 lg:ml-16">
+                <span className="hero-line font-editorial font-normal">Generation</span>
+              </span>
+              <span className="hero-mask">
+                <span className="hero-line font-bold tracking-tight">
+                  Ministry<span className="text-accent">.</span>
+                </span>
+              </span>
             </h1>
 
             {/* Subtext with marker highlight */}
@@ -215,8 +232,8 @@ export function Hero() {
               </div>
               <div className="absolute bottom-3 sm:bottom-4 left-3 sm:left-4 right-3 sm:right-4 flex justify-between items-center">
                 <p className="font-editorial text-foreground-muted text-xs sm:text-sm">Sunday mornings, 10am</p>
-                {/* Dots indicator */}
-                <div className="flex gap-1.5">
+                {/* Dots indicator and pause control */}
+                <div className="flex items-center gap-1.5">
                   {posterImages.map((src, idx) => (
                     <button
                       key={src}
@@ -232,6 +249,20 @@ export function Hero() {
                       }`}
                     />
                   ))}
+                  {!prefersReducedMotion && (
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setIsPaused((paused) => !paused);
+                      }}
+                      aria-label={isPaused ? "Play slideshow" : "Pause slideshow"}
+                      aria-pressed={isPaused}
+                      className="tap-target ml-1.5 w-5 h-5 flex items-center justify-center rounded-full text-foreground/60 hover:text-foreground hover:bg-foreground/10"
+                    >
+                      {isPaused ? <Play className="w-3 h-3" /> : <Pause className="w-3 h-3" />}
+                    </button>
+                  )}
                 </div>
               </div>
             </motion.div>
